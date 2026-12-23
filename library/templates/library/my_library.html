@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Моя библиотека{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Моя библиотека</h1><a class="btn compact" href="{% url 'game-catalog' %}"><svg class="plus" aria-hidden="true"><use href="/static/icons.svg#Plus"></use></svg> Добавить игру</a></div>
+<div class="library-content">{% include "library/_game_cards.html" %}</div>
+<p class="notice" role="status" id="library-notice"></p>
+{% endblock %}

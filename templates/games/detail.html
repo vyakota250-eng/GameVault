@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}{{ game.title }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'game-catalog' %}"><svg class="arrow-left" aria-hidden="true"><use href="/static/icons.svg#ArrowLeft"></use></svg> Каталог игр</a>
+<div class="detail-grid">
+  <div class="stack">
+    <article class="panel detail">
+      {% include "games/cover.html" %}
+      <div class="pad">
+        <h1>{{ game.title }}</h1>
+        <div class="tags">{% if game.release_date %}<span><svg class="calendar-days" aria-hidden="true"><use href="/static/icons.svg#CalendarDays"></use></svg> {{ game.release_date|date:"j E Y" }}</span>{% endif %}{% for label in game.labels %}<span>{{ label }}</span>{% endfor %}</div>
+        {% if game.summary %}<p>{{ game.summary }}</p>{% endif %}
+        {% if game.description %}<details {% if not game.summary %}open{% endif %}><summary>Описание игры <svg class="chevron-down" aria-hidden="true"><use href="/static/icons.svg#ChevronDown"></use></svg></summary><div class="description">{{ game.description|linebreaksbr }}</div></details>{% endif %}
+        {% if game.steam_id %}<a class="text-link" target="_blank" rel="noopener noreferrer" href="https://store.steampowered.com/app/{{ game.steam_id }}/">Страница в Steam <svg class="external-link" aria-hidden="true"><use href="/static/icons.svg#ExternalLink"></use></svg></a>{% endif %}
+      </div>
+    </article>
+    <section class="panel pad reviews" id="reviews">
+      <h2><svg class="icon-messages-square" aria-hidden="true"><use href="/static/icons.svg#MessagesSquare"></use></svg> Отзывы GameVault {% if mean != None %}<small>{{ mean|floatformat:1 }}/10</small>{% endif %}</h2>
+      {% if user.is_authenticated %}
+      <form class="stack" action="{% url 'review' game.pk %}" method="post">
+        {% csrf_token %}
+        {{ form.errors }}
+        <fieldset><legend>Твоя оценка</legend><div class="scores">{% for value in scores %}
+        <label><input type="radio" name="rating" value="{{ value }}" {% if value|stringformat:"s" == form.rating.value|stringformat:"s" %}checked{% endif %} required><span>{{ value }}</span></label>
+        {% endfor %}</div></fieldset>
+        <textarea name="text" aria-label="Текст отзыва" rows="3" maxlength="3000" placeholder="Поделись впечатлениями (необязательно)">{{ form.text.value|default_if_none:"" }}</textarea>
+        <div class="actions"><button class="btn compact">{% if own %}Обновить отзыв{% else %}Опубликовать{% endif %}</button>
+        {% if own %}<button class="danger" name="action" value="delete" formnovalidate data-confirm="Удалить свой отзыв?"><svg class="trash2" aria-hidden="true"><use href="/static/icons.svg#Trash2"></use></svg> Удалить</button>{% endif %}</div>
+      </form>
+      {% else %}<p><a href="{% url 'login' %}?next={{ request.path }}">Войди</a>, чтобы поставить оценку и написать отзыв.</p>{% endif %}
+      {% for review in reviews %}<article class="review">
+        <b>{{ review.user.username }}</b> <span>{{ review.rating }}/10</span> <small>{{ review.created_at|date:"d.m.Y" }}</small>
+        {% if review.text %}<p>{{ review.text|linebreaksbr }}</p>{% endif %}
+      </article>{% empty %}<p>У этой игры пока нет отзывов GameVault.</p>{% endfor %}
+    </section>
+  </div>
+  <aside class="stack">
+    <section class="panel pad management">
+      <h2><svg class="library-big" aria-hidden="true"><use href="/static/icons.svg#LibraryBig"></use></svg> Моя библиотека</h2>
+      {% if user.is_authenticated %}
+      {% for copy in copies %}
+      <form class="stack entry" method="post" action="{% url 'edit-game' copy.pk %}">
+        {% csrf_token %}<strong>{{ copy.platform }}</strong>
+        <label>Статус<select name="status">{% for value,label in status_choices %}<option value="{{ value }}" {% if copy.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        <label>Личная заметка<textarea rows="3" name="notes" maxlength="4000" placeholder="Видна только тебе">{{ copy.notes }}</textarea></label>
+        <label class="inline"><input type="checkbox" name="favorite" {% if copy.favorite %}checked{% endif %}> В избранном</label>
+        <button class="btn"><svg class="save" aria-hidden="true"><use href="/static/icons.svg#Save"></use></svg> Сохранить</button>
+        <button class="danger" name="action" value="remove" formnovalidate data-confirm="Убрать игру с этой платформы из библиотеки? Личная заметка будет удалена."><svg class="trash2" aria-hidden="true"><use href="/static/icons.svg#Trash2"></use></svg> Убрать из библиотеки</button>
+      </form>
+      {% endfor %}
+      {% if platforms %}
+      <details {% if not copies %}open{% endif %}><summary><svg class="plus" aria-hidden="true"><use href="/static/icons.svg#Plus"></use></svg> {% if copies %}Добавить на другой платформе{% else %}Добавить игру{% endif %}</summary>
+        <form class="stack" method="post" action="{% url 'add-game' game.pk %}">{% csrf_token %}
+          <label>Платформа<select name="platform">{% for platform in platforms %}<option value="{{ platform.pk }}" {% if game.steam_id and platform.name == 'Steam' %}selected{% endif %}>{{ platform }}</option>{% endfor %}</select></label>
+          <label>Статус<select name="status">{% for value,label in status_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></label>
+          <button class="btn"><svg class="plus" aria-hidden="true"><use href="/static/icons.svg#Plus"></use></svg> В библиотеку</button>
+        </form>
+      </details>
+      {% elif not copies %}<form method="post" action="{% url 'add-game' game.pk %}">{% csrf_token %}<button class="btn">В библиотеку</button></form>{% endif %}
+      {% else %}
+      <p>Войди, чтобы отслеживать прохождение и делать личные заметки.</p>
+      <a class="btn" href="{% url 'login' %}?next={{ request.path }}"><svg class="plus" aria-hidden="true"><use href="/static/icons.svg#Plus"></use></svg> В библиотеку</a>
+      {% endif %}
+    </section>
+    <section class="panel pad external">
+      <h2><svg class="chart-no-axes-column" aria-hidden="true"><use href="/static/icons.svg#ChartNoAxesColumn"></use></svg> Внешние отзывы</h2>
+      {% if game.total %}
+        <div class="big-score"><svg class="star" aria-hidden="true"><use href="/static/icons.svg#Star"></use></svg> {{ game.score|floatformat:1 }}<small>/ 10</small></div>
+        <progress value="{{ game.percent }}" max="100" aria-label="Доля положительных отзывов"></progress>
+        <p>{{ game.percent }}% положительных из {{ game.total|floatformat:"0g" }} отзывов. Оценка равна доле положительных отзывов, умноженной на 10.</p>
+        {% for name,stats in game.platform_stats %}<div class="source"><b>{{ name }} · {{ stats.community_score|floatformat:1 }}/10</b>
+          <span>Положительных {{ stats.positive_reviews|floatformat:"0g" }}<br>Отрицательных {{ stats.negative_reviews|floatformat:"0g" }}</span>
+          {% if stats.fetched_at %}<small>Обновлено {{ stats.fetched_at|date:"d.m.Y" }}</small>{% endif %}
+        </div>{% endfor %}
+      {% else %}<p>Данные о внешних отзывах пока недоступны.</p>{% endif %}
+    </section>
+  </aside>
+</div>
+{% endblock %}

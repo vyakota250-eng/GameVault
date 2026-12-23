@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Каталог игр{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Каталог игр</h1><span class="counter">{{ page.paginator.count }}</span></div>
+<form class="filter panel" method="get">
+  <div class="filter-row">
+    <label class="search"><svg class="icon-search" aria-hidden="true"><use href="/static/icons.svg#Search"></use></svg><input id="game-search" type="search" name="search" value="{{ search_query }}" placeholder="Название игры" aria-label="Название игры" maxlength="200"></label>
+    <select name="sort" aria-label="Сортировка">{% for value,label in sort_options %}<option value="{{ value }}" {% if sort == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <button class="btn">Применить</button>
+    {% if selected or search_query or sort != 'popular' %}<a class="reset" href="{% url 'game-catalog' %}">Сбросить</a>{% endif %}
+  </div>
+  <details {% if selected %}open{% endif %}><summary><svg class="sliders-horizontal" aria-hidden="true"><use href="/static/icons.svg#SlidersHorizontal"></use></svg> Жанры {% if selected %}({{ selected|length }}){% endif %} <svg class="chevron-down" aria-hidden="true"><use href="/static/icons.svg#ChevronDown"></use></svg></summary>
+  <div class="chips">{% for id,label in genres %}<label><input type="checkbox" name="genres" value="{{ id }}" {% if id in selected %}checked{% endif %}><span>{{ label }}</span></label>{% endfor %}</div>
+  </details>
+</form>
+<div class="grid">{% for game in page %}{% include "games/card.html" %}{% empty %}<div class="empty"><svg class="icon-search" aria-hidden="true"><use href="/static/icons.svg#Search"></use></svg><h2>Ничего не найдено</h2><a href="{% url 'game-catalog' %}">Очистить фильтры</a></div>{% endfor %}</div>
+{% include "pagination.html" %}
+{% endblock %}

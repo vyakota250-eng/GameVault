@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{% if signup %}Регистрация{% else %}Вход{% endif %}{% endblock %}
+{% block content %}
+<section class="panel pad auth">
+  <div class="demo-icon">{% if signup %}<svg class="user-round-plus" aria-hidden="true"><use href="/static/icons.svg#UserRoundPlus"></use></svg>{% else %}<svg class="log-in" aria-hidden="true"><use href="/static/icons.svg#LogIn"></use></svg>{% endif %}</div>
+  <h1>{% if signup %}Создать аккаунт{% else %}Вход в GameVault{% endif %}</h1>
+  <form method="post" class="stack">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+    <div><label>{{ field.label }}{{ field }}</label>{{ field.errors }}{% if signup and field.name == "password1" %}<small>От 8 символов. Избегай частых паролей и совпадений с именем.</small>{% endif %}</div>
+    {% endfor %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <button class="btn">{% if signup %}Зарегистрироваться{% else %}Войти{% endif %} <svg class="arrow-right" aria-hidden="true"><use href="/static/icons.svg#ArrowRight"></use></svg></button>
+  </form>
+  {% if signup %}<p>Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a></p>{% else %}<p>Нет аккаунта? <a href="{% url 'signup' %}">Зарегистрироваться</a></p>{% endif %}
+</section>
+{% endblock %}

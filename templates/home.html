@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+{% if featured %}
+<section class="spotlight" aria-label="Игры в центре внимания" aria-roledescription="Карусель">
+  <div aria-live="polite">
+    {% for game in featured %}
+    <article class="slide" {% if not forloop.first %}hidden{% endif %}>
+      {% if game.hero or game.art %}<img class="scene" src="{{ game.hero|default:game.art }}" alt="" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>{% endif %}
+      <div class="story">
+        <div class="eyebrow"><svg class="sparkles" aria-hidden="true"><use href="/static/icons.svg#Sparkles"></use></svg> В центре внимания</div>
+        <h1>{{ game.title }}</h1>
+        <div class="meta">{% if game.score != None %}<strong><svg class="star" aria-hidden="true"><use href="/static/icons.svg#Star"></use></svg> {{ game.score|floatformat:1 }}</strong>{% endif %}{% if game.release_date %}<span>{{ game.release_date.year }}</span>{% endif %}{% for label in game.labels|slice:":2" %}<span>{{ label }}</span>{% endfor %}</div>
+        <p>{{ game.summary|default:game.description|truncatechars:145 }}</p>
+        <div class="actions">
+          <a class="btn" href="{% url 'game-detail' game.pk %}">Подробнее <svg class="arrow-right" aria-hidden="true"><use href="/static/icons.svg#ArrowRight"></use></svg></a>
+          {% if game.owned %}<a class="btn glass" href="{% url 'my-library' %}?search={{ game.title|urlencode }}"><svg class="icon-check" aria-hidden="true"><use href="/static/icons.svg#Check"></use></svg> В библиотеке</a>
+          {% elif user.is_authenticated %}
+          <form method="post" action="{% url 'add-game' game.pk %}">{% csrf_token %}<button class="btn glass"><svg class="plus" aria-hidden="true"><use href="/static/icons.svg#Plus"></use></svg> В библиотеку</button></form>
+          {% else %}<a class="btn glass" href="{% url 'login' %}?next={% url 'game-detail' game.pk %}"><svg class="plus" aria-hidden="true"><use href="/static/icons.svg#Plus"></use></svg> В библиотеку</a>{% endif %}
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% if featured|length > 1 %}
+  <div class="slide-controls">
+    <div class="dots">{% for game in featured %}<button type="button" aria-label="{{ game.title }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"></button>{% endfor %}</div>
+    <div class="arrows"><button type="button" class="iconbtn glass" aria-label="Предыдущая игра" data-step="-1"><svg class="chevron-left" aria-hidden="true"><use href="/static/icons.svg#ChevronLeft"></use></svg></button><button type="button" class="iconbtn glass" aria-label="Следующая игра" data-step="1"><svg class="chevron-right" aria-hidden="true"><use href="/static/icons.svg#ChevronRight"></use></svg></button></div>
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+{% if playing %}<section class="shelf"><div class="section-head"><h2><svg class="gamepad2" aria-hidden="true"><use href="/static/icons.svg#Gamepad2"></use></svg> Сейчас прохожу</h2><a href="{% url 'my-library' %}?status=playing">В библиотеку <svg class="arrow-right" aria-hidden="true"><use href="/static/icons.svg#ArrowRight"></use></svg></a></div><div class="grid">{% for game in playing %}{% include "games/card.html" %}{% endfor %}</div></section>{% endif %}
+<section class="shelf">
+  <div class="section-head"><h2><svg class="flame" aria-hidden="true"><use href="/static/icons.svg#Flame"></use></svg> Популярное в Steam</h2><a href="{% url 'game-catalog' %}">Весь каталог <svg class="arrow-right" aria-hidden="true"><use href="/static/icons.svg#ArrowRight"></use></svg></a></div>
+  <div class="grid">{% for game in popular %}{% include "games/card.html" %}{% empty %}<p>В каталоге пока нет игр.</p>{% endfor %}</div>
+</section>
+{% if ranked %}<section class="shelf">
+  <div class="section-head"><h2><svg class="trophy" aria-hidden="true"><use href="/static/icons.svg#Trophy"></use></svg> Высокие оценки</h2><a href="{% url 'game-catalog' %}?sort=score_desc">Все игры <svg class="arrow-right" aria-hidden="true"><use href="/static/icons.svg#ArrowRight"></use></svg></a></div>
+  <div class="grid">{% for game in ranked %}{% include "games/card.html" %}{% endfor %}</div>
+</section>{% endif %}
+{% endblock %}

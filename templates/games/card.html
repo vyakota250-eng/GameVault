@@ -1,0 +1,25 @@
+<article class="card">
+  <a href="{% url 'game-detail' game.pk %}" title="{{ game.title }}">
+    {% include "games/cover.html" %}
+    <div class="caption"><h3>{{ game.title }}</h3>
+      <div class="subline">{% if entry %}{{ entry.platform }}{% if entry.notes %} · Есть заметка{% endif %}{% else %}{{ game.labels|slice:":2"|join:" · "|default:"Жанр не указан" }}{% endif %}</div>
+    </div>
+  </a>
+  {% if entry %}
+  <div class="card-tools">
+    <form method="post" class="library-edit">{% csrf_token %}<input type="hidden" name="user_game_id" value="{{ entry.pk }}">
+      <select aria-label="Статус игры {{ game.title }}" name="status" class="status {{ entry.status }}">
+        {% for val,label in status_choices %}<option value="{{ val }}" {% if entry.status == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+      <noscript><button>OK</button></noscript>
+    </form>
+    <form method="post" class="library-edit">{% csrf_token %}<input type="hidden" name="user_game_id" value="{{ entry.pk }}"><input type="hidden" name="action" value="favorite"><input type="hidden" name="value" value="{% if entry.favorite %}0{% else %}1{% endif %}"><button class="iconbtn heart" aria-label="Избранное · {{ game.title }}" aria-pressed="{{ entry.favorite|yesno:'true,false' }}"><svg class="icon-heart" aria-hidden="true"><use href="/static/icons.svg#Heart"></use></svg></button></form>
+  </div>
+  {% elif game.owned %}
+  <a class="corner iconbtn checked" title="В библиотеке" aria-label="{{ game.title }} в библиотеке" href="{% url 'my-library' %}?search={{ game.title|urlencode }}"><svg class="icon-check" aria-hidden="true"><use href="/static/icons.svg#Check"></use></svg></a>
+  {% elif user.is_authenticated %}
+  <form class="corner" method="post" action="{% url 'add-game' game.pk %}">{% csrf_token %}<button class="iconbtn" aria-label="Добавить {{ game.title }} в библиотеку" title="Добавить в библиотеку"><svg class="plus" aria-hidden="true"><use href="/static/icons.svg#Plus"></use></svg></button></form>
+  {% else %}
+  <a class="corner iconbtn" href="{% url 'login' %}?next={% url 'game-detail' game.pk %}" aria-label="Войти, чтобы добавить {{ game.title }}" title="Войти и добавить в библиотеку"><svg class="plus" aria-hidden="true"><use href="/static/icons.svg#Plus"></use></svg></a>
+  {% endif %}
+</article>

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Оформление{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Оформление</h1></div>
+<form method="post" class="appearance-editor detail-grid" data-invalid="{{ form.errors|yesno:'yes,no' }}">
+  {% csrf_token %}
+  <div class="panel pad palette">
+    <h2><svg class="icon-palette" aria-hidden="true"><use href="/static/icons.svg#Palette"></use></svg> Цветовая схема</h2>
+    <div class="presets">
+    <button type="button" class="preset" data-theme="default"><i></i>Орбита</button>
+    <button type="button" class="preset" data-theme="zerg"><i></i>Зерг</button>
+    <button type="button" class="preset" data-theme="ocean"><i></i>Океан</button>
+    <button type="button" class="preset" data-theme="light"><i></i>Светлая</button>
+    </div>
+    {% for field in form %}
+    <div class="color-row">
+      <label for="hex-{{ field.name }}">{{ field.label }}</label>
+      <input type="color" aria-label="Выбрать цвет · {{ field.label }}" id="color-{{ field.name }}" value="{{ field.value }}">
+      <input type="text" id="hex-{{ field.name }}" name="{{ field.name }}" required pattern="#[a-fA-F0-9]{6}" maxlength="7" value="{{ field.value }}" title="Формат #RRGGBB" autocomplete="off">
+    </div>
+    {{ field.errors }}
+    {% endfor %}
+    <p id="contrast" role="status" hidden>Текст плохо виден на выбранном фоне. Попробуй сделать его светлее или темнее.</p>
+    <div class="actions">
+      <button class="btn" id="save-colors" name="action" value="save"><svg class="save" aria-hidden="true"><use href="/static/icons.svg#Save"></use></svg> Сохранить изменения</button>
+      <button class="btn secondary" id="reset-colors" name="action" value="reset" formnovalidate><svg class="rotate-ccw" aria-hidden="true"><use href="/static/icons.svg#RotateCcw"></use></svg> Сбросить</button>
+    </div>
+  </div>
+  <aside class="panel pad preview">
+    <h2><svg class="eye" aria-hidden="true"><use href="/static/icons.svg#Eye"></use></svg> Предпросмотр</h2>
+    <div class="preview-card">
+      <div class="demo-icon"><svg class="gamepad2" aria-hidden="true"><use href="/static/icons.svg#Gamepad2"></use></svg></div>
+      <h3>Моя библиотека</h3>
+      <p>Игры, оценки и личные заметки</p>
+      <span class="btn compact"><svg class="plus" aria-hidden="true"><use href="/static/icons.svg#Plus"></use></svg> Добавить игру</span>
+    </div>
+    <p>{% if user.is_authenticated %}После сохранения эта палитра будет доступна на всех устройствах, где ты войдёшь в аккаунт.{% else %}Для гостя палитра сохраняется в этом браузере. В аккаунте можно настроить отдельную тему.{% endif %}</p>
+  </aside>
+</form>
+{% endblock %}

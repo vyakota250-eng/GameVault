@@ -1,0 +1,60 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.env
+.local-secret
+.local-secret.*
+*.key
+*.pem
+*.p12
+*.pfx
+credentials.json
+secrets.json
+local_settings.py
+
+# Python environments and generated files
+.venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+wheels/
+*.whl
+
+# Local databases and backups, including SQLite sidecar files
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.sqlite3.*
+*.db
+*.db-*
+*.db.*
+*.bak
+*.dump
+backups/
+*.zip
+*.7z
+*.tar.gz
+
+# Editor and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+
+# Local Django output
+staticfiles/
+media/

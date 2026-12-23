@@ -1,0 +1,5 @@
+<div class="cover">
+  <div class="fallback"><svg class="gamepad2" aria-hidden="true"><use href="/static/icons.svg#Gamepad2"></use></svg> <span>{{ game.title }}</span></div>
+  {% if game.art %}<img loading="lazy" src="{{ game.art }}" alt="" referrerpolicy="no-referrer">{% endif %}
+  {% if game.score != None %}<span class="rating" title="Оценка по внешним отзывам"><svg class="star" aria-hidden="true"><use href="/static/icons.svg#Star"></use></svg> {{ game.score|floatformat:1 }}</span>{% endif %}
+</div>

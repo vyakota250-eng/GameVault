@@ -1,0 +1,56 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Главная{% endblock %} · GameVault</title>
+  <link rel="icon" href="{% static 'mark.svg' %}">
+  <link rel="preload" href="{% static 'fonts/Manrope.ttf' %}" as="font" type="font/ttf" crossorigin>
+  {{ theme_config|json_script:"gv-theme" }}
+  <script src="{% static 'js/appearance.js' %}?v=3"></script>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=3">
+  <script defer src="{% static 'js/site.js' %}?v=3"></script>
+</head>
+<body>
+<a class="skip" href="#content">К содержанию</a>
+{% with route=request.resolver_match.url_name %}
+<header class="topbar">
+  <div class="wrap bar">
+    <a class="brand" href="{% url 'home' %}"><img src="{% static 'mark.svg' %}" alt="" width="36" height="36">Game<span>Vault</span></a>
+    <nav class="nav" aria-label="Основное меню">
+      <a href="{% url 'home' %}" {% if route == 'home' %}aria-current="page"{% endif %}><svg class="house" aria-hidden="true"><use href="/static/icons.svg#House"></use></svg> Главная</a>
+      <a href="{% url 'game-catalog' %}" {% if route == 'game-catalog' or route == 'game-detail' %}aria-current="page"{% endif %}><svg class="layout-grid" aria-hidden="true"><use href="/static/icons.svg#LayoutGrid"></use></svg> Каталог</a>
+      <a href="{% url 'my-library' %}" {% if route == 'my-library' %}aria-current="page"{% endif %}><svg class="library-big" aria-hidden="true"><use href="/static/icons.svg#LibraryBig"></use></svg> Библиотека</a>
+    </nav>
+    <div class="tools">
+      <form class="search quick" action="{% url 'game-catalog' %}" role="search">
+        <svg class="icon-search" aria-hidden="true"><use href="/static/icons.svg#Search"></use></svg><input aria-label="Поиск по каталогу" name="search" type="search" placeholder="Поиск игр" maxlength="200" autocomplete="off"><kbd>/</kbd>
+      </form>
+      <a class="iconbtn small-search" href="{% url 'game-catalog' %}#game-search" aria-label="Поиск"><svg class="icon-search" aria-hidden="true"><use href="/static/icons.svg#Search"></use></svg></a>
+      <a class="iconbtn" href="{% url 'appearance-settings' %}" aria-label="Оформление" title="Оформление" {% if route == 'appearance-settings' %}aria-current="page"{% endif %}><svg class="icon-palette" aria-hidden="true"><use href="/static/icons.svg#Palette"></use></svg></a>
+      {% if user.is_authenticated %}
+      <details class="user-menu">
+        <summary aria-label="Меню профиля"><span class="avatar">{{ user.username|first|upper }}</span><svg class="chevron-down" aria-hidden="true"><use href="/static/icons.svg#ChevronDown"></use></svg></summary>
+        <div class="popover">
+          <strong>{{ user.username }}</strong>
+          <a href="{% url 'connected-accounts' %}"><svg class="link2" aria-hidden="true"><use href="/static/icons.svg#Link2"></use></svg> Аккаунты</a>
+          <a href="{% url 'appearance-settings' %}"><svg class="icon-palette" aria-hidden="true"><use href="/static/icons.svg#Palette"></use></svg> Оформление</a>
+          {% if user.is_staff %}<a href="{% url 'admin:index' %}"><svg class="settings" aria-hidden="true"><use href="/static/icons.svg#Settings"></use></svg> Консоль</a>{% endif %}
+          <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button><svg class="log-out" aria-hidden="true"><use href="/static/icons.svg#LogOut"></use></svg> Выйти</button></form>
+        </div>
+      </details>
+      {% else %}
+        <a class="btn compact" href="{% url 'login' %}"><svg class="log-in" aria-hidden="true"><use href="/static/icons.svg#LogIn"></use></svg> Войти</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+{% endwith %}
+<main class="wrap" id="content">
+  {% if messages %}<div class="messages" role="status">{% for message in messages %}<div class="message {{ message.tags }}"><svg class="circle-check" aria-hidden="true"><use href="/static/icons.svg#CircleCheck"></use></svg> {{ message }}<button aria-label="Закрыть" type="button">@X</button></div>{% endfor %}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer><div class="wrap foot"><span>GameVault © 2026</span><a href="{% url 'connected-accounts' %}">Аккаунты</a><a href="{% url 'appearance-settings' %}">Оформление</a><a href="{% url 'admin:index' %}">Консоль</a></div></footer>
+</body>
+</html>

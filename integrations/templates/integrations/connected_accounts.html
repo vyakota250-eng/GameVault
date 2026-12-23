@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Аккаунты{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Аккаунты</h1></div>
+<div class="detail-grid">
+  <section class="panel pad accounts">
+    <h2><svg class="link2" aria-hidden="true"><use href="/static/icons.svg#Link2"></use></svg> Подключённые платформы</h2>
+    {% for account in accounts %}
+    <article class="entry stack">
+      <h3>{{ account.platform }}</h3>
+      <b>{{ account.display_name }}</b>
+      {% if account.last_synced_at %}<small>Последнее обновление {{ account.last_synced_at|date:"d.m.Y H:i T" }}</small>{% endif %}
+      <div class="actions">
+        {% if account.platform.name == "Steam" and steam_ready and account.is_active %}
+        <form method="post" action="{% url 'steam-sync' %}">{% csrf_token %}<button class="btn compact"><svg class="refresh-cw" aria-hidden="true"><use href="/static/icons.svg#RefreshCw"></use></svg> Синхронизировать</button></form>
+        {% endif %}
+        {% if account.profile_url %}<a class="text-link" href="{{ account.profile_url }}" target="_blank" rel="noopener noreferrer">Профиль <svg class="external-link" aria-hidden="true"><use href="/static/icons.svg#ExternalLink"></use></svg></a>{% endif %}
+      </div>
+    </article>
+    {% empty %}
+    <p>Подключи Steam, чтобы добавить игры в свою библиотеку. Сделай список игр открытым в настройках приватности Steam.</p>
+    {% if steam_ready %}<a class="btn" href="{% url 'steam-connect' %}"><svg class="link2" aria-hidden="true"><use href="/static/icons.svg#Link2"></use></svg> Подключить Steam</a>{% endif %}
+    {% endfor %}
+    {% if not steam_ready %}<p>Для импорта из Steam нужен ключ STEAM_API_KEY в файле .env. Игры можно добавлять вручную из каталога.</p>{% endif %}
+  </section>
+  <aside class="panel pad profile stack">
+    <h2><svg class="circle-user-round" aria-hidden="true"><use href="/static/icons.svg#CircleUserRound"></use></svg> {{ user.username }}</h2>
+    <a class="text-link" href="{% url 'my-library' %}"><svg class="library-big" aria-hidden="true"><use href="/static/icons.svg#LibraryBig"></use></svg> Моя библиотека</a>
+    <a class="text-link" href="{% url 'appearance-settings' %}"><svg class="icon-palette" aria-hidden="true"><use href="/static/icons.svg#Palette"></use></svg> Оформление</a>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn secondary compact"><svg class="log-out" aria-hidden="true"><use href="/static/icons.svg#LogOut"></use></svg> Выйти</button></form>
+  </aside>
+</div>
+{% endblock %}
